@@ -74,23 +74,31 @@ export function detectStall(agentFull: AgentFull): StallResult | null {
     }
   }
 
-  // 6. Unlicensed + step 2 checked 2+ days ago + license_received not checked
-  if (isUnlicensed && checked(agentFull, "2") && !checked(agentFull, "license_received")) {
+  // 6. Unlicensed + step 2 checked 1+ day ago + step 4 (apply for state licensure) not checked
+  if (isUnlicensed && checked(agentFull, "2") && !checked(agentFull, "4")) {
     const since = daysSince(agentFull.checks["2"]?.checked_at ?? null);
-    if (since !== null && since >= 2) {
-      return { label: "Passed exam — license not received" };
+    if (since !== null && since >= 1) {
+      return { label: "Passed exam — apply for state licensure" };
     }
   }
 
-  // 7. contracts_sent_at set 2+ days ago + step 16 not checked
-  if (dates.contracts_sent_at && !checked(agentFull, "16")) {
+  // 7. Unlicensed + step 4 checked 2+ days ago + leake not checked
+  if (isUnlicensed && checked(agentFull, "4") && !checked(agentFull, "leake")) {
+    const since = daysSince(agentFull.checks["4"]?.checked_at ?? null);
+    if (since !== null && since >= 2) {
+      return { label: "Applied for license — enroll in Leake" };
+    }
+  }
+
+  // 8. contracts_sent_at set 1+ day ago + activation_call not checked
+  if (dates.contracts_sent_at && !checked(agentFull, "activation_call")) {
     const since = daysSince(dates.contracts_sent_at);
-    if (since !== null && since >= 2) {
-      return { label: "Contracts sent — no first app" };
+    if (since !== null && since >= 1) {
+      return { label: "Contracts sent — schedule Activation Call" };
     }
   }
 
-  // 8. Unlicensed + step 1 checked + course_done not checked + 7+ days since start
+  // 9. Unlicensed + step 1 checked + course_done not checked + 7+ days since start
   if (isUnlicensed && checked(agentFull, "1") && !checked(agentFull, "course_done")) {
     const since = daysSince(agent.start_date);
     if (since !== null && since >= 7) {
