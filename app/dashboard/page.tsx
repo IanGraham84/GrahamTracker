@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { useAgents } from "@/lib/AgentsContext";
 import { AgentFull } from "@/lib/types";
-import { computeStage } from "@/lib/funnel";
+import { agentCsvRows } from "@/lib/agentExport";
 import MetricsRow from "@/components/MetricsRow";
 import StallBanner from "@/components/StallBanner";
 import FunnelGroups, { SortBy } from "@/components/FunnelGroups";
@@ -39,22 +39,10 @@ export default function DashboardPage() {
     const body = await res.json();
     const all: AgentFull[] = body.agents ?? [];
 
-    const rows: string[][] = [
-      ["Name", "Phone", "Email", "State", "Upline", "Type", "Stage", "Start date", "Archived"],
-      ...all.map((a) => [
-        a.agent.name,
-        a.agent.phone ?? "",
-        a.agent.email ?? "",
-        a.agent.state ?? "",
-        a.agent.upline ?? "",
-        a.agent.type,
-        computeStage(a),
-        a.agent.start_date,
-        a.agent.archived_at ? "yes" : "no",
-      ]),
-    ];
-
-    downloadCsv(`agents-${new Date().toISOString().slice(0, 10)}.csv`, toCsv(rows));
+    downloadCsv(
+      `agents-${new Date().toISOString().slice(0, 10)}.csv`,
+      toCsv(agentCsvRows(all, window.location.origin))
+    );
   }
 
   const displayedAgents = showArchived ? archivedAgents : agents;
