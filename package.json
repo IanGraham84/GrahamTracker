@@ -8,7 +8,7 @@
     "start": "next start",
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
-    "test": "tsx --test lib/stall.test.ts"
+    "test": "tsx --test lib/stall.test.ts lib/csv.test.ts lib/agentExport.test.ts"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.5",
